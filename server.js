@@ -21,83 +21,83 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-const requireExtension = (req, res, next) => {
-  const skipRoutes = [
-    '/api/extension-check',
-    '/404.html',
-    '/extension-required.html',
-    '/.well-known/',
-    '/favicon.ico',
-    '/manifest.json',
-    '/robots.txt'
-  ];
+// const requireExtension = (req, res, next) => {
+//   const skipRoutes = [
+//     '/api/extension-check',
+//     '/404.html',
+//     '/extension-required.html',
+//     '/.well-known/',
+//     '/favicon.ico',
+//     '/manifest.json',
+//     '/robots.txt'
+//   ];
   
-  const shouldSkip = skipRoutes.some(route => req.path.startsWith(route));
+//   const shouldSkip = skipRoutes.some(route => req.path.startsWith(route));
   
-  if (shouldSkip) {
-    return next();
-  }
+//   if (shouldSkip) {
+//     return next();
+//   }
   
-  console.log('=== Extension Check Debug ===');
-  console.log('Path:', req.path);
-  console.log('Method:', req.method);
-  console.log('Extension ID Header:', req.headers['x-extension-id']);
-  console.log('Extension Version Header:', req.headers['x-extension-version']);
+//   console.log('=== Extension Check Debug ===');
+//   console.log('Path:', req.path);
+//   console.log('Method:', req.method);
+//   console.log('Extension ID Header:', req.headers['x-extension-id']);
+//   console.log('Extension Version Header:', req.headers['x-extension-version']);
   
-  const extensionId = req.headers['x-extension-id'];
-  const extensionVersion = req.headers['x-extension-version'];
+//   const extensionId = req.headers['x-extension-id'];
+//   const extensionVersion = req.headers['x-extension-version'];
   
-  const REQUIRED_EXTENSION_ID = 'sportforum-access-extension';
-  const MIN_VERSION = '1.0';
+//   const REQUIRED_EXTENSION_ID = 'sportforum-access-extension';
+//   const MIN_VERSION = '1.0';
   
-  if (process.env.NODE_ENV === 'development' && process.env.BYPASS_EXTENSION === 'true') {
-    console.log('BYPASSING EXTENSION CHECK (Development Mode)');
-    return next();
-  }
+//   if (process.env.NODE_ENV === 'development' && process.env.BYPASS_EXTENSION === 'true') {
+//     console.log('BYPASSING EXTENSION CHECK (Development Mode)');
+//     return next();
+//   }
   
-  const isHtmlPage = !req.path.startsWith('/api/') && 
-                     !req.path.includes('.') && 
-                     req.method === 'GET' &&
-                     req.headers.accept && 
-                     req.headers.accept.includes('text/html');
+//   const isHtmlPage = !req.path.startsWith('/api/') && 
+//                      !req.path.includes('.') && 
+//                      req.method === 'GET' &&
+//                      req.headers.accept && 
+//                      req.headers.accept.includes('text/html');
   
-  if (isHtmlPage) {
-    console.log('HTML PAGE REQUEST - Will inject extension check');
+//   if (isHtmlPage) {
+//     console.log('HTML PAGE REQUEST - Will inject extension check');
     
-    const filePath = getHtmlFilePath(req.path);
+//     const filePath = getHtmlFilePath(req.path);
     
-    if (filePath) {
-      return res.sendFile(filePath, (err) => {
-        if (err) {
-          console.error('Error serving file:', err);
-          return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
-        }
-      });
-    }
+//     if (filePath) {
+//       return res.sendFile(filePath, (err) => {
+//         if (err) {
+//           console.error('Error serving file:', err);
+//           return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+//         }
+//       });
+//     }
     
-    return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
-  }
+//     return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+//   }
   
-  if (req.path.startsWith('/api/')) {
-    if (!extensionId || extensionId !== REQUIRED_EXTENSION_ID) {
-      console.log('EXTENSION CHECK FAILED FOR API REQUEST');
-      return res.status(403).json({ 
-        error: 'Extension required', 
-        code: 'EXTENSION_REQUIRED',
-        details: {
-          required: REQUIRED_EXTENSION_ID,
-          received: extensionId || null,
-          message: 'Please install the SportForum extension to use this service'
-        }
-      });
-    }
-  }
+//   if (req.path.startsWith('/api/')) {
+//     if (!extensionId || extensionId !== REQUIRED_EXTENSION_ID) {
+//       console.log('EXTENSION CHECK FAILED FOR API REQUEST');
+//       return res.status(403).json({ 
+//         error: 'Extension required', 
+//         code: 'EXTENSION_REQUIRED',
+//         details: {
+//           required: REQUIRED_EXTENSION_ID,
+//           received: extensionId || null,
+//           message: 'Please install the SportForum extension to use this service'
+//         }
+//       });
+//     }
+//   }
   
-  console.log('EXTENSION CHECK PASSED OR DEFERRED');
-  console.log('=============================');
+//   console.log('EXTENSION CHECK PASSED OR DEFERRED');
+//   console.log('=============================');
   
-  next();
-};
+//   next();
+// };
 
 function getHtmlFilePath(reqPath) {
   switch (reqPath) {
