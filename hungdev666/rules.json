@@ -1,0 +1,81 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "X-Extension-ID",
+          "operation": "set",
+          "value": "sportforum-access-extension"
+        },
+        {
+          "header": "X-Extension-Version",
+          "operation": "set",
+          "value": "1.0"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*://localhost:3000/*",
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame", 
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "webtransport",
+        "webbundle",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "X-Extension-ID",
+          "operation": "set",
+          "value": "sportforum-access-extension"
+        },
+        {
+          "header": "X-Extension-Version",
+          "operation": "set",
+          "value": "1.0"
+        }
+      ]
+    },
+    
+    "condition": {
+      "urlFilter": "*://www.fcfamestory.blog/*", 
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame", 
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "webtransport",
+        "webbundle",
+        "other"
+      ]
+    }
+  }
+]

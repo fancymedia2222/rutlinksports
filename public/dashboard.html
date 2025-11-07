@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC SPORT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .welcome h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .url-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .urls-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .url-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .url-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .url-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .url-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .url-original {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+            word-break: break-all;
+        }
+
+        .url-short {
+            color: #4ecdc4;
+            font-weight: 500;
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .url-short:hover {
+            text-decoration: underline;
+        }
+
+        .url-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .url-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid #28a745;
+            color: #ffffff;
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 3rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-field {
+                min-width: 100%;
+            }
+            
+            .url-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .url-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">
+            <i class="fas fa-link"></i> FC SPORTS
+        </a>
+        <div class="nav-user">
+            <span id="userWelcome">Loading...</span>
+            <a href="#" class="nav-link" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome">
+            <h1><i class="fas fa-tachometer-alt"></i> Bảng Điều Khiển</h1>
+            <p><i class="fa fa-copyright" aria-hidden="true"></i> Hungdev</p>
+        </div>
+
+        <div class="url-form">
+            <h2 class="form-title">
+                <i class="fas fa-plus-circle"></i> Rút gọn ngay
+            </h2>
+            
+            <div class="alert" id="alert"></div>
+            
+            <form id="urlForm">
+                <div class="input-group">
+                    <input type="url" 
+                           class="input-field" 
+                           id="originalUrl" 
+                           placeholder="Nhập URL cần rút gọn (vd: https://example.com/hungsss)"
+                           required>
+                    <input type="text" 
+                           class="input-field" 
+                           id="customSlug" 
+                           placeholder="Slug tùy chỉnh (tùy chọn)"
+                           maxlength="20">
+                </div>
+                <div class="loading" id="createLoading">
+                    <span class="spinner"></span>
+                    Đang tạo liên kết...
+                </div>
+                <button type="submit" class="btn" id="createBtn">
+                    <i class="fas fa-cut"></i> Rút Gọn Ngay
+                </button>
+            </form>
+        </div>
+
+        <div class="urls-section">
+            <h2 class="section-title">
+                <i class="fas fa-list"></i> Liên Kết Của Bạn
+            </h2>
+            
+            <div class="loading" id="urlsLoading">
+                <span class="spinner"></span>
+                Đang tải danh sách liên kết...
+            </div>
+            
+            <div id="urlsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        // Update user welcome
+        document.getElementById('userWelcome').textContent = `Chào mừng, ${user.username || 'User'}!`;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        function showLoading(elementId, show) {
+            const loading = document.getElementById(elementId);
+            loading.classList.toggle('show', show);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('vi-VN', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function createShortUrl() {
+            const originalUrl = document.getElementById('originalUrl').value;
+            const customSlug = document.getElementById('customSlug').value;
+            
+            if (!originalUrl) {
+                showAlert('Vui lòng nhập URL cần rút gọn', 'error');
+                return;
+            }
+            
+            showLoading('createLoading', true);
+            document.getElementById('createBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/api/shorten', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        originalUrl,
+                        customSlug: customSlug || undefined
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Link đã được rút gọn thành công!', 'success');
+                    document.getElementById('urlForm').reset();
+                    loadUrls(); // Reload the list
+                } else {
+                    showAlert(data.error || 'Có lỗi xảy ra', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Lỗi kết nối đến server', 'error');
+            } finally {
+                showLoading('createLoading', false);
+                document.getElementById('createBtn').disabled = false;
+            }
+        }
+
+        async function loadUrls() {
+            showLoading('urlsLoading', true);
+            
+            try {
+                const response = await fetch('/api/urls', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayUrls(data.data);
+                } else {
+                    showAlert(data.error || 'Lỗi tải danh sách', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Lỗi kết nối đến server', 'error');
+            } finally {
+                showLoading('urlsLoading', false);
+            }
+        }
+
+        function displayUrls(urls) {
+            const urlsList = document.getElementById('urlsList');
+            
+            if (urls.length === 0) {
+                urlsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-link"></i>
+                        <h3>Chưa có liên kết nào</h3>
+                        <p>Hãy tạo liên kết đầu tiên của bạn ở phía trên</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            urlsList.innerHTML = urls.map(url => `
+                <div class="url-card">
+                    <div class="url-header">
+                        <div class="url-info">
+                            <div class="url-original">
+                                <i class="fas fa-globe"></i> ${url.originalUrl}
+                            </div>
+                            <a href="${url.shortUrl}" 
+                               class="url-short" 
+                               target="_blank">
+                                <i class="fas fa-external-link-alt"></i> ${url.shortUrl}
+                            </a>
+                            <div class="url-stats">
+                                <span>
+                                    <i class="fas fa-mouse-pointer"></i> 
+                                    ${url.clicks} lượt click
+                                </span>
+                                <span>
+                                    <i class="fas fa-calendar"></i> 
+                                    ${formatDate(url.createdAt)}
+                                </span>
+                                ${url.lastClickedAt ? `
+                                    <span>
+                                        <i class="fas fa-clock"></i> 
+                                        Click cuối: ${formatDate(url.lastClickedAt)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="url-actions">
+                            <button class="btn btn-small" onclick="copyToClipboard('${url.shortUrl}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="deleteUrl('${url._id}')">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteUrl(urlId) {
+            if (!confirm('Bạn có chắc muốn xóa liên kết này?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/urls/${urlId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Đã xóa liên kết thành công', 'success');
+                    loadUrls(); // Reload the list
+                } else {
+                    showAlert(data.error || 'Lỗi xóa liên kết', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Lỗi kết nối đến server', 'error');
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showAlert('Đã copy vào clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showAlert('Đã copy vào clipboard!', 'success');
+            });
+        }
+
+        // Event listeners
+        document.getElementById('urlForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            createShortUrl();
+        });
+
+        // Load URLs on page load
+        loadUrls();
+
+        // Auto-focus on URL input
+        document.getElementById('originalUrl').focus();
+    </script>
+</body>
+</html>
