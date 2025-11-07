@@ -216,7 +216,7 @@ app.get('/api/extension-check', (req, res) => {
 });
 
 // Auth Routes - WITH EXTENSION MIDDLEWARE
-app.post('/api/register', requireExtension, async (req, res) => {
+app.post('/api/register', async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -266,7 +266,7 @@ app.post('/api/register', requireExtension, async (req, res) => {
   }
 });
 
-app.post('/api/login', requireExtension, async (req, res) => {
+app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -307,7 +307,7 @@ app.post('/api/login', requireExtension, async (req, res) => {
 });
 
 // URL Routes
-app.post('/api/shorten', requireExtension, authenticateToken, async (req, res) => {
+app.post('/api/shorten', authenticateToken, async (req, res) => {
   try {
     const { originalUrl, customSlug } = req.body;
 
@@ -360,7 +360,7 @@ app.post('/api/shorten', requireExtension, authenticateToken, async (req, res) =
   }
 });
 
-app.get('/api/urls', requireExtension, authenticateToken, async (req, res) => {
+app.get('/api/urls', authenticateToken, async (req, res) => {
   try {
     const urls = await Url.find({ userId: req.user._id })
       .sort({ createdAt: -1 })
@@ -373,7 +373,7 @@ app.get('/api/urls', requireExtension, authenticateToken, async (req, res) => {
   }
 });
 
-app.delete('/api/urls/:id', requireExtension, authenticateToken, async (req, res) => {
+app.delete('/api/urls/:id', authenticateToken, async (req, res) => {
   try {
     const url = await Url.findOne({
       _id: req.params.id,
@@ -393,7 +393,7 @@ app.delete('/api/urls/:id', requireExtension, authenticateToken, async (req, res
 });
 
 // Admin Routes
-app.get('/api/admin/stats', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req, res) => {
   try {
     const [userCount, urlCount, totalClicks] = await Promise.all([
       User.countDocuments().maxTimeMS(5000),
@@ -415,7 +415,7 @@ app.get('/api/admin/stats', requireExtension, authenticateToken, requireAdmin, a
   }
 });
 
-app.get('/api/admin/users', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) => {
   try {
     const users = await User.find({})
       .select('-password')
@@ -429,7 +429,7 @@ app.get('/api/admin/users', requireExtension, authenticateToken, requireAdmin, a
   }
 });
 
-app.get('/api/admin/urls', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/urls', authenticateToken, requireAdmin, async (req, res) => {
   try {
     const urls = await Url.find({})
       .populate('userId', 'username')
@@ -443,7 +443,7 @@ app.get('/api/admin/urls', requireExtension, authenticateToken, requireAdmin, as
   }
 });
 
-app.delete('/api/admin/users/:id', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
+app.delete('/api/admin/users/:id', authenticateToken, requireAdmin, async (req, res) => {
   try {
     if (req.params.id === req.user._id.toString()) {
       return res.status(400).json({ error: 'Cannot delete your own account' });
@@ -461,7 +461,7 @@ app.delete('/api/admin/users/:id', requireExtension, authenticateToken, requireA
   }
 });
 
-app.delete('/api/admin/urls/:id', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
+app.delete('/api/admin/urls/:id', authenticateToken, requireAdmin, async (req, res) => {
   try {
     await Url.findByIdAndDelete(req.params.id);
     res.json({ message: 'URL deleted successfully' });
@@ -475,27 +475,27 @@ app.delete('/api/admin/urls/:id', requireExtension, authenticateToken, requireAd
 // HTML PAGE ROUTES (with extension check)
 // ============================================
 
-app.get('/', requireExtension, (req, res) => {
+app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.get('/login', requireExtension, (req, res) => {
+app.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
-app.get('/register', requireExtension, (req, res) => {
+app.get('/register', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-app.get('/vipxilip', requireExtension, (req, res) => {
+app.get('/vipxilip',  (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-app.get('/dashboard', requireExtension, (req, res) => {
+app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
-app.get('/admin', requireExtension, (req, res) => {
+app.get('/admin',  (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
