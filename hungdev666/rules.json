@@ -58,7 +58,7 @@
     },
     
     "condition": {
-      "urlFilter": "*://www.fcfamestory.blog/*", 
+      "urlFilter": "*://www.fcsports.online/*", 
       "resourceTypes": [
         "main_frame",
         "sub_frame", 
