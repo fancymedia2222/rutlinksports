@@ -16,13 +16,12 @@ app.set('view engine', 'ejs');
 
 // Rate limiting
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100 // limit each IP to 100 requests per windowMs
+  windowMs: 15 * 60 * 1000,
+  max: 100
 });
 app.use('/api/', limiter);
 
 const requireExtension = (req, res, next) => {
-  // Skip extension check for specific routes
   const skipRoutes = [
     '/api/extension-check',
     '/404.html',
@@ -33,35 +32,29 @@ const requireExtension = (req, res, next) => {
     '/robots.txt'
   ];
   
-  // Check if the request should skip extension verification
   const shouldSkip = skipRoutes.some(route => req.path.startsWith(route));
   
   if (shouldSkip) {
     return next();
   }
   
-  // Debug: Log all headers
   console.log('=== Extension Check Debug ===');
   console.log('Path:', req.path);
   console.log('Method:', req.method);
   console.log('Extension ID Header:', req.headers['x-extension-id']);
   console.log('Extension Version Header:', req.headers['x-extension-version']);
   
-  // Check for extension headers
   const extensionId = req.headers['x-extension-id'];
   const extensionVersion = req.headers['x-extension-version'];
   
-  // Your extension's expected ID
   const REQUIRED_EXTENSION_ID = 'sportforum-access-extension';
   const MIN_VERSION = '1.0';
   
-  // Allow bypassing extension check in development mode
   if (process.env.NODE_ENV === 'development' && process.env.BYPASS_EXTENSION === 'true') {
     console.log('BYPASSING EXTENSION CHECK (Development Mode)');
     return next();
   }
   
-  // For HTML pages (navigation requests), serve with extension check
   const isHtmlPage = !req.path.startsWith('/api/') && 
                      !req.path.includes('.') && 
                      req.method === 'GET' &&
@@ -69,10 +62,8 @@ const requireExtension = (req, res, next) => {
                      req.headers.accept.includes('text/html');
   
   if (isHtmlPage) {
-    // For HTML pages, inject extension check script
     console.log('HTML PAGE REQUEST - Will inject extension check');
     
-    // Serve the page but with extension validation script
     const filePath = getHtmlFilePath(req.path);
     
     if (filePath) {
@@ -87,7 +78,6 @@ const requireExtension = (req, res, next) => {
     return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
   }
   
-  // For API requests, strict extension check
   if (req.path.startsWith('/api/')) {
     if (!extensionId || extensionId !== REQUIRED_EXTENSION_ID) {
       console.log('EXTENSION CHECK FAILED FOR API REQUEST');
@@ -106,14 +96,10 @@ const requireExtension = (req, res, next) => {
   console.log('EXTENSION CHECK PASSED OR DEFERRED');
   console.log('=============================');
   
-  // Extension is present and valid, continue
   next();
 };
 
-// Helper function to get HTML file path
 function getHtmlFilePath(reqPath) {
-  const path = require('path');
-  
   switch (reqPath) {
     case '/':
       return path.join(__dirname, 'public', 'index.html');
@@ -130,25 +116,23 @@ function getHtmlFilePath(reqPath) {
   }
 }
 
-// MongoDB Connection with timeout and retry logic
+// MongoDB Connection
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb+srv://benthuhai:tEGYydJI3ddZUOYK@cluster0.k7tymu2.mongodb.net/rutlinkteamonl?retryWrites=true&w=majority&appName=Cluster0', {
-      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
-      socketTimeoutMS: 45000, // Close sockets after 45s of inactivity
-      maxPoolSize: 10, // Maintain up to 10 socket connections
-      minPoolSize: 5, // Maintain a minimum of 5 socket connections
+    const conn = await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 10,
+      minPoolSize: 5,
     });
     
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error('MongoDB connection error:', error);
-    // Retry connection after 5 seconds
     setTimeout(connectDB, 5000);
   }
 };
 
-// Handle connection errors
 mongoose.connection.on('error', (err) => {
   console.error('MongoDB connection error:', err);
 });
@@ -160,7 +144,7 @@ mongoose.connection.on('disconnected', () => {
 
 connectDB();
 
-// User Schema
+// Schemas
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   email: { type: String, required: true, unique: true },
@@ -169,7 +153,6 @@ const userSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-// URL Schema
 const urlSchema = new mongoose.Schema({
   originalUrl: { type: String, required: true },
   shortUrl: { type: String, required: true },
@@ -183,12 +166,10 @@ const urlSchema = new mongoose.Schema({
 const User = mongoose.model('User', userSchema);
 const Url = mongoose.model('Url', urlSchema);
 
-// Generate random slug
 const generateSlug = () => {
   return crypto.randomBytes(4).toString('hex');
 };
 
-// JWT Auth Middleware
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -210,7 +191,6 @@ const authenticateToken = async (req, res, next) => {
   }
 };
 
-// Admin middleware
 const requireAdmin = (req, res, next) => {
   if (!req.user || !req.user.isAdmin) {
     return res.status(403).json({ error: 'Admin access required' });
@@ -218,66 +198,11 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
-// IMPORTANT: Put redirect route BEFORE extension middleware
-// This ensures redirects work without extension check
-app.get('/:slug', async (req, res, next) => {
-  try {
-    const { slug } = req.params;
-    
-    // Skip if this looks like a known page route
-    const knownRoutes = ['login', 'register', 'vipxilip', 'dashboard', 'admin'];
-    if (knownRoutes.includes(slug)) {
-      return next();
-    }
-    
-    const url = await Url.findOne({ slug }).maxTimeMS(5000);
-    if (!url) {
-      return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
-    }
+// ============================================
+// CRITICAL FIX: API ROUTES MUST COME FIRST
+// ============================================
 
-    // Update click count
-    await Url.findByIdAndUpdate(url._id, {
-      $inc: { clicks: 1 },
-      lastClickedAt: new Date()
-    });
-
-    res.redirect(url.originalUrl);
-  } catch (error) {
-    console.error('Redirect error:', error);
-    res.status(500).send('Server error');
-  }
-});
-
-// Apply extension middleware AFTER redirect route
-// This applies to all routes except the redirect route above
-app.use(requireExtension);
-
-// Routes that require extension check
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.get('/login', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'login.html'));
-});
-
-app.get('/register', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'register.html'));
-});
-
-app.get('/vipxilip', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'register.html'));
-});
-
-app.get('/dashboard', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
-});
-
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
-});
-
-// Extension check endpoint
+// Extension check endpoint - NO MIDDLEWARE
 app.get('/api/extension-check', (req, res) => {
   const extensionId = req.headers['x-extension-id'];
   const extensionVersion = req.headers['x-extension-version'];
@@ -290,8 +215,8 @@ app.get('/api/extension-check', (req, res) => {
   });
 });
 
-// Auth Routes
-app.post('/api/register', async (req, res) => {
+// Auth Routes - WITH EXTENSION MIDDLEWARE
+app.post('/api/register', requireExtension, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -299,7 +224,6 @@ app.post('/api/register', async (req, res) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
-    // Check if user exists
     const existingUser = await User.findOne({
       $or: [{ username }, { email }]
     }).maxTimeMS(5000);
@@ -308,11 +232,9 @@ app.post('/api/register', async (req, res) => {
       return res.status(400).json({ error: 'Username or email already exists' });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user (first user is admin)
     const userCount = await User.countDocuments().maxTimeMS(5000);
+    
     const user = new User({
       username,
       email,
@@ -344,7 +266,7 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', requireExtension, async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -352,13 +274,11 @@ app.post('/api/login', async (req, res) => {
       return res.status(400).json({ error: 'Username and password required' });
     }
 
-    // Find user
     const user = await User.findOne({ username }).maxTimeMS(5000);
     if (!user) {
       return res.status(400).json({ error: 'Invalid credentials' });
     }
 
-    // Check password
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) {
       return res.status(400).json({ error: 'Invalid credentials' });
@@ -387,7 +307,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 // URL Routes
-app.post('/api/shorten', authenticateToken, async (req, res) => {
+app.post('/api/shorten', requireExtension, authenticateToken, async (req, res) => {
   try {
     const { originalUrl, customSlug } = req.body;
 
@@ -395,7 +315,6 @@ app.post('/api/shorten', authenticateToken, async (req, res) => {
       return res.status(400).json({ error: 'URL is required' });
     }
 
-    // Validate URL
     try {
       new URL(originalUrl);
     } catch {
@@ -404,19 +323,17 @@ app.post('/api/shorten', authenticateToken, async (req, res) => {
 
     let slug = customSlug;
     if (!slug) {
-      // Generate unique slug
       do {
         slug = generateSlug();
       } while (await Url.findOne({ slug }).maxTimeMS(5000));
     } else {
-      // Check if custom slug exists
       const existingUrl = await Url.findOne({ slug }).maxTimeMS(5000);
       if (existingUrl) {
         return res.status(400).json({ error: 'Custom slug already exists' });
       }
     }
 
-   const shortUrl = `${process.env.SHORT_URL_DOMAIN}/${slug}`;
+    const shortUrl = `${process.env.SHORT_URL_DOMAIN}/${slug}`;
 
     const url = new Url({
       originalUrl,
@@ -443,7 +360,7 @@ app.post('/api/shorten', authenticateToken, async (req, res) => {
   }
 });
 
-app.get('/api/urls', authenticateToken, async (req, res) => {
+app.get('/api/urls', requireExtension, authenticateToken, async (req, res) => {
   try {
     const urls = await Url.find({ userId: req.user._id })
       .sort({ createdAt: -1 })
@@ -456,7 +373,7 @@ app.get('/api/urls', authenticateToken, async (req, res) => {
   }
 });
 
-app.delete('/api/urls/:id', authenticateToken, async (req, res) => {
+app.delete('/api/urls/:id', requireExtension, authenticateToken, async (req, res) => {
   try {
     const url = await Url.findOne({
       _id: req.params.id,
@@ -476,16 +393,16 @@ app.delete('/api/urls/:id', authenticateToken, async (req, res) => {
 });
 
 // Admin Routes
-app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/stats', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
   try {
     const [userCount, urlCount, totalClicks] = await Promise.all([
-  User.countDocuments().maxTimeMS(5000),
-  Url.countDocuments().maxTimeMS(5000),
-  Url.aggregate(
-    [{ $group: { _id: null, total: { $sum: '$clicks' } } }],
-    { maxTimeMS: 5000 }
-  )
-]);
+      User.countDocuments().maxTimeMS(5000),
+      Url.countDocuments().maxTimeMS(5000),
+      Url.aggregate(
+        [{ $group: { _id: null, total: { $sum: '$clicks' } } }],
+        { maxTimeMS: 5000 }
+      )
+    ]);
 
     res.json({
       users: userCount,
@@ -498,7 +415,7 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req, res) =>
   }
 });
 
-app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/users', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
   try {
     const users = await User.find({})
       .select('-password')
@@ -512,7 +429,7 @@ app.get('/api/admin/users', authenticateToken, requireAdmin, async (req, res) =>
   }
 });
 
-app.get('/api/admin/urls', authenticateToken, requireAdmin, async (req, res) => {
+app.get('/api/admin/urls', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
   try {
     const urls = await Url.find({})
       .populate('userId', 'username')
@@ -526,13 +443,12 @@ app.get('/api/admin/urls', authenticateToken, requireAdmin, async (req, res) => 
   }
 });
 
-app.delete('/api/admin/users/:id', authenticateToken, requireAdmin, async (req, res) => {
+app.delete('/api/admin/users/:id', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
   try {
     if (req.params.id === req.user._id.toString()) {
       return res.status(400).json({ error: 'Cannot delete your own account' });
     }
 
-    // Delete user and their URLs
     await Promise.all([
       User.findByIdAndDelete(req.params.id),
       Url.deleteMany({ userId: req.params.id })
@@ -545,7 +461,7 @@ app.delete('/api/admin/users/:id', authenticateToken, requireAdmin, async (req, 
   }
 });
 
-app.delete('/api/admin/urls/:id', authenticateToken, requireAdmin, async (req, res) => {
+app.delete('/api/admin/urls/:id', requireExtension, authenticateToken, requireAdmin, async (req, res) => {
   try {
     await Url.findByIdAndDelete(req.params.id);
     res.json({ message: 'URL deleted successfully' });
@@ -555,7 +471,67 @@ app.delete('/api/admin/urls/:id', authenticateToken, requireAdmin, async (req, r
   }
 });
 
-// Error handling middleware
+// ============================================
+// HTML PAGE ROUTES (with extension check)
+// ============================================
+
+app.get('/', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get('/login', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
+app.get('/register', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'register.html'));
+});
+
+app.get('/vipxilip', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'register.html'));
+});
+
+app.get('/dashboard', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/admin', requireExtension, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+// ============================================
+// REDIRECT ROUTE - MUST BE LAST
+// ============================================
+
+app.get('/:slug', async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    
+    // Skip known page routes (already handled above)
+    const knownRoutes = ['login', 'register', 'vipxilip', 'dashboard', 'admin'];
+    if (knownRoutes.includes(slug)) {
+      return next();
+    }
+    
+    const url = await Url.findOne({ slug }).maxTimeMS(5000);
+    if (!url) {
+      return res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+    }
+
+    // Update click count
+    await Url.findByIdAndUpdate(url._id, {
+      $inc: { clicks: 1 },
+      lastClickedAt: new Date()
+    });
+
+    res.redirect(url.originalUrl);
+  } catch (error) {
+    console.error('Redirect error:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// Error handling
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
   res.status(500).json({ error: 'Internal server error' });
